@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	exampleSchemaDir       = "./_example"
-	exampleExpectedSQLFile = "./_example/mysql_product.sql"
+	exampleSchemaDir       = "../../_example"
+	exampleExpectedSQLFile = "../../_example/mysql_product.sql"
 	hasIndexTableName      = "product"
 )
 

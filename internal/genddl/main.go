@@ -1,6 +1,9 @@
+// Package genddl implements the genddl command.
 package genddl
 
 import (
+	"bytes"
+	"errors"
 	"flag"
 	"fmt"
 	"go/ast"
@@ -25,23 +28,38 @@ type Table struct {
 	PrimaryKey string
 }
 
-func Run(from string) {
+// Run runs the genddl command with args, the command line without the program
+// name. The schema directory defaults to the directory of from.
+func Run(from string, args []string, version string) error {
 	fromdir := filepath.Dir(from)
 
 	var schemadir, outpath, driverName, tableCollate string
+	var showVersion bool
 	tableMapOptionArgs := &tableMapOption{}
-	flag.StringVar(&schemadir, "schemadir", fromdir, "schema declaretion directory")
-	flag.StringVar(&outpath, "outpath", "", "schema target path")
-	flag.StringVar(&driverName, "driver", "mysql", "target driver name. support mysql, pg, sqlite3, duckdb")
-	flag.BoolVar(&tableMapOptionArgs.innerIndexDef, "innerindex", false, "Placement of index definition. If this specified, the definition was placement inner of `create table`")
-	flag.BoolVar(&tableMapOptionArgs.uniqueWithName, "uniquename", false, "Provides a name for the definition of a unique index.")
-	flag.StringVar(&tableCollate, "tablecollate", "", "Provides a collate for the definition of tables.")
-	flag.BoolVar(&tableMapOptionArgs.foreignKeyWithName, "foreignkeyname", false, "Provides a name for the definition of a foreign-key.")
-	flag.BoolVar(&tableMapOptionArgs.outerForeignKey, "outerforeignkey", false, "Placement of foreign key definition. If this specified, the definition was placement end of DDL file.")
-	flag.BoolVar(&tableMapOptionArgs.outerUniqueKey, "outeruniquekey", false, "Placement of unique key definition. If this specified, the definition was placement outer of CREATE TABLE.")
-	flag.BoolVar(&tableMapOptionArgs.withoutDropTable, "withoutdroptable", false, "If this specified, the DDL file does not contain DROP TABLE statement.")
+	flags := flag.NewFlagSet("genddl", flag.ExitOnError)
+	flags.StringVar(&schemadir, "schemadir", fromdir, "schema declaration directory")
+	flags.StringVar(&outpath, "outpath", "", "schema target path (required)")
+	flags.StringVar(&driverName, "driver", "mysql", "target driver name. support mysql, pg, sqlite3, duckdb")
+	flags.BoolVar(&tableMapOptionArgs.innerIndexDef, "innerindex", false, "Placement of index definition. If specified, indexes are defined inside CREATE TABLE.")
+	flags.BoolVar(&tableMapOptionArgs.uniqueWithName, "uniquename", false, "Provides a name for the definition of a unique index.")
+	flags.StringVar(&tableCollate, "tablecollate", "", "Provides a collate for the definition of tables.")
+	flags.BoolVar(&tableMapOptionArgs.foreignKeyWithName, "foreignkeyname", false, "Provides a name for the definition of a foreign-key.")
+	flags.BoolVar(&tableMapOptionArgs.outerForeignKey, "outerforeignkey", false, "Placement of foreign key definition. If specified, foreign keys are defined at the end of the DDL file.")
+	flags.BoolVar(&tableMapOptionArgs.outerUniqueKey, "outeruniquekey", false, "Placement of unique key definition. If specified, unique keys are defined outside CREATE TABLE.")
+	flags.BoolVar(&tableMapOptionArgs.withoutDropTable, "withoutdroptable", false, "If specified, the DDL file does not contain DROP TABLE statements.")
 
-	flag.Parse()
+	flags.BoolVar(&showVersion, "version", false, "Print the version and exit.")
+
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if showVersion {
+		fmt.Println("genddl version " + version)
+		return nil
+	}
+	if outpath == "" {
+		return errors.New("-outpath is required")
+	}
 
 	var dialect Dialect
 	switch driverName {
@@ -69,21 +87,24 @@ func Run(from string) {
 		// It is not supported by DuckDB that foreign key definition placement outer of CREATE TABLE
 		tableMapOptionArgs.outerForeignKey = false
 	default:
-		log.Fatalf("undefined driver name: %s", driverName)
+		return fmt.Errorf("undefined driver name: %s", driverName)
 	}
 
 	tr, err := retrieveTables(schemadir)
 	if err != nil {
-		log.Fatalf("parse and retrieve table error: %s", err)
+		return fmt.Errorf("parse and retrieve table error: %w", err)
 	}
 
-	file, err := os.Create(outpath)
-	if err != nil {
-		log.Fatal("invalid outpath error:", err)
+	// Generate everything before touching the file, so that a failure leaves the
+	// previous DDL as it was.
+	ddl := &bytes.Buffer{}
+	if err := writeDDL(ddl, tr, dialect, tableMapOptionArgs); err != nil {
+		return err
 	}
-	if err := writeDDL(file, tr, dialect, tableMapOptionArgs); err != nil {
-		log.Fatalf("[ERROR] %s", err)
+	if err := os.WriteFile(outpath, ddl.Bytes(), 0o666); err != nil {
+		return fmt.Errorf("failed to write the DDL file: %w", err)
 	}
+	return nil
 }
 
 func writeDDL(w io.Writer, tr *retrieveTablesResult, dialect Dialect, opts *tableMapOption) error {

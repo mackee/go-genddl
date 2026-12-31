@@ -3,6 +3,14 @@ Generate RDB DDL by go struct
 
 ## Install
 
+Add genddl to your module as a tool:
+
+```
+$ go get -tool github.com/mackee/go-genddl/cmd/genddl
+```
+
+Or install the command:
+
 ```
 $ go install github.com/mackee/go-genddl/cmd/genddl@latest
 ```
@@ -17,7 +25,7 @@ Look [example](https://github.com/mackee/go-genddl/blob/master/_example) sources
 
 ```go
 
-//go:generate genddl -outpath=./mysql.sql -driver=mysql
+//go:generate go tool genddl -outpath=./mysql.sql -driver=mysql
 
 //genddl:table person
 type Person struct { //=> CREATE TABLE `person` (
@@ -39,7 +47,8 @@ Default `NOT NULL`. You can add tag `null` if you want nullable column.
 $ ls
 person.go
 $ go generate
-$ person.go mysq.sql
+$ ls
+mysql.sql person.go
 ```
 
 ## Other Features
@@ -65,7 +74,7 @@ func (s Person) _schemaIndex(methods index.Methods) []index.Definition {
 		methods.PrimaryKey(s.ID, s.CreatedAt),  //=> PRIMARY KEY (`id`, `created_at`),
 		methods.Unique(s.UserCode, s.Type),     //=> UNIQUE (`usercode`, `type`),
 		methods.ForeignKey(s.TeamID, Team{}.ID, index.ForeignKeyDeleteCascade, index.ForeignKeyUpdateSetDefault),
-		    //=> FOREGIN KEY (`team_id`) REFERENCES team(`id`) ON DELETE CASCADE ON UPDATE SET DEFAULT
+		    //=> FOREIGN KEY (`team_id`) REFERENCES team(`id`) ON DELETE CASCADE ON UPDATE SET DEFAULT
 		methods.ForeignKey(
 			index.Columns(s.OrganizationID, s.TeamID),
 			index.Columns(Team{}.OrganizationID, Team{}.ID),
@@ -84,23 +93,31 @@ When foreign keys are written inside `CREATE TABLE`, tables are emitted parent-f
 ```
 Usage of genddl:
   -driver string
-        target driver name. support mysql, pg, sqlite3 (default "mysql")
+        target driver name. support mysql, pg, sqlite3, duckdb (default "mysql")
   -foreignkeyname
         Provides a name for the definition of a foreign-key.
-  -innerindex create table
-        Placement of index definition. If this specified, the definition was placement inner of create table
+  -innerindex
+        Placement of index definition. If specified, indexes are defined inside CREATE TABLE.
   -outerforeignkey
-        Placement of foreign key definition. If this specified, the definition was placement end of DDL file.
+        Placement of foreign key definition. If specified, foreign keys are defined at the end of the DDL file.
   -outeruniquekey
-        Placement of unique key definition. If this specified, the definition was placement outer of CREATE TABLE.
+        Placement of unique key definition. If specified, unique keys are defined outside CREATE TABLE.
   -outpath string
-        schema target path
+        schema target path (required)
   -schemadir string
-        schema declaretion directory
+        schema declaration directory (default: the directory of the file with the go:generate directive)
   -tablecollate string
         Provides a collate for the definition of tables.
   -uniquename
         Provides a name for the definition of a unique index.
+  -version
+        Print the version and exit.
   -withoutdroptable
-        If this specified, the DDL file does not contain DROP TABLE statement.
+        If specified, the DDL file does not contain DROP TABLE statements.
 ```
+
+If genddl fails, it leaves the existing output file unchanged.
+
+## Compatibility
+
+From v1.0.0, genddl follows [semantic versioning](https://semver.org/). The public API is the `genddl` command, the struct annotations and tags, and the `github.com/mackee/go-genddl/index` package. Everything under `internal` can change at any time.
