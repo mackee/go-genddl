@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/mackee/go-genddl/index"
 )
 
 // tableDDL returns the CREATE TABLE output of one table followed by the
@@ -112,5 +113,20 @@ func TestForeignKey__Invalid(t *testing.T) {
 				t.Errorf("error %q does not contain %q", err, c.want)
 			}
 		})
+	}
+}
+
+func TestLastForeignKeyOption(t *testing.T) {
+	// String falls back to this form for values without a constant.
+	const want = "ForeignKeyOption(10)"
+	if got := (lastForeignKeyOption + 1).String(); got != want {
+		t.Errorf("lastForeignKeyOption is not the last constant: want %s after it, got %s", want, got)
+	}
+	for o := index.ForeignKeyOption(0); o <= lastForeignKeyOption; o++ {
+		for _, d := range []Dialect{MysqlDialect{}, PostgresqlDialect{}, Sqlite3Dialect{}, DuckDBDialect{}} {
+			if d.ForeignKey(o) == "" {
+				t.Errorf("%s does not support %s", d.DriverName(), o)
+			}
+		}
 	}
 }
