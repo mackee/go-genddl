@@ -7,7 +7,7 @@ import (
 	"github.com/mackee/go-genddl/index"
 )
 
-//go:generate go run ../../cmd/genddl/main.go -outpath=./sqlite3.sql -driver=sqlite3
+//go:generate go tool genddl -outpath=./sqlite3.sql -driver=sqlite3
 
 type UserID uint32
 
