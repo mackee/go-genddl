@@ -18,12 +18,11 @@ func _() {
 	_ = x[ForeignKeyUpdateSetNull-7]
 	_ = x[ForeignKeyUpdateSetDefault-8]
 	_ = x[ForeignKeyUpdateNoAction-9]
-	_ = x[None-10]
 }
 
-const _ForeignKeyOption_name = "ForeignKeyDeleteRestrictForeignKeyDeleteCascadeForeignKeyDeleteSetNullForeignKeyDeleteSetDefaultForeignKeyDeleteNoActionForeignKeyUpdateRestrictForeignKeyUpdateCascadeForeignKeyUpdateSetNullForeignKeyUpdateSetDefaultForeignKeyUpdateNoActionNone"
+const _ForeignKeyOption_name = "ForeignKeyDeleteRestrictForeignKeyDeleteCascadeForeignKeyDeleteSetNullForeignKeyDeleteSetDefaultForeignKeyDeleteNoActionForeignKeyUpdateRestrictForeignKeyUpdateCascadeForeignKeyUpdateSetNullForeignKeyUpdateSetDefaultForeignKeyUpdateNoAction"
 
-var _ForeignKeyOption_index = [...]uint8{0, 24, 47, 70, 96, 120, 144, 167, 190, 216, 240, 244}
+var _ForeignKeyOption_index = [...]uint8{0, 24, 47, 70, 96, 120, 144, 167, 190, 216, 240}
 
 func (i ForeignKeyOption) String() string {
 	if i < 0 || i >= ForeignKeyOption(len(_ForeignKeyOption_index)-1) {

@@ -326,6 +326,9 @@ OUTER:
 	return sc
 }
 
+// lastForeignKeyOption is the last constant of index.ForeignKeyOption.
+const lastForeignKeyOption = index.ForeignKeyUpdateNoAction
+
 func retrieveIndexForeignKeyOptionByExpr(exprs []ast.Expr) []index.ForeignKeyOption {
 	options := make([]index.ForeignKeyOption, 0, len(exprs))
 	for _, expr := range exprs {
@@ -340,9 +343,9 @@ func retrieveIndexForeignKeyOptionByExpr(exprs []ast.Expr) []index.ForeignKeyOpt
 		if xident.Name != "index" {
 			continue
 		}
-		for i := 0; i <= int(index.ForeignKeyOptionConstMax); i++ {
-			if se.Sel.Name == index.ForeignKeyOption(i).String() {
-				options = append(options, index.ForeignKeyOption(i))
+		for o := index.ForeignKeyOption(0); o <= lastForeignKeyOption; o++ {
+			if se.Sel.Name == o.String() {
+				options = append(options, o)
 				break
 			}
 		}

@@ -14,10 +14,7 @@ const (
 	ForeignKeyUpdateSetNull
 	ForeignKeyUpdateSetDefault
 	ForeignKeyUpdateNoAction
-	None
 )
-
-var ForeignKeyOptionConstMax = None
 
 type Methods interface {
 	PrimaryKey(columns ...interface{}) Definition
