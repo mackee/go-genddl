@@ -16,3 +16,6 @@ jobs:
       issues: write
     steps:
       - uses: mackee/workflows/govulncheck@v0.1.1
+        with:
+          release-asset: '*_linux_amd64.tar.gz'
+          binary: genddl
