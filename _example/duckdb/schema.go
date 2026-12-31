@@ -7,7 +7,7 @@ import (
 	"github.com/mackee/go-genddl/index"
 )
 
-//go:generate go run ../../cmd/genddl/main.go -outpath=./duckdb.sql -driver=duckdb
+//go:generate go tool genddl -outpath=./duckdb.sql -driver=duckdb
 
 type UserID uint32
 

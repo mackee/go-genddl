@@ -7,7 +7,7 @@ import (
 	"github.com/mackee/go-genddl/index"
 )
 
-//go:generate go run ../cmd/genddl/main.go -outpath=./mysql.sql -innerindex -uniquename -foreignkeyname -tablecollate=utf8mb4_general_ci -outerforeignkey
+//go:generate go tool genddl -outpath=./mysql.sql -innerindex -uniquename -foreignkeyname -tablecollate=utf8mb4_general_ci -outerforeignkey
 
 type UserID uint32
 

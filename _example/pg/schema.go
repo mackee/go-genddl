@@ -7,7 +7,7 @@ import (
 	"github.com/mackee/go-genddl/index"
 )
 
-//go:generate go run ../../cmd/genddl/main.go -outpath=./postgresql.sql -outerforeignkey -withoutdroptable -outeruniquekey -driver=pg
+//go:generate go tool genddl -outpath=./postgresql.sql -outerforeignkey -withoutdroptable -outeruniquekey -driver=pg
 
 type UserID int64
 
